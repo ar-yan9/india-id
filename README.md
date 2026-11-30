@@ -1,4 +1,4 @@
-# bharat-id
+# india-id
 
 TypeScript library and CLI for validating Indian identifiers: mobile
 phone, PAN, Aadhaar, IFSC, UPI handle and GSTIN. Zero runtime
@@ -24,7 +24,7 @@ npm test        # build + node --test
 ## Library usage
 
 ```ts
-import { phone, pan, aadhaar, ifsc, upi, gstin } from "bharat-id";
+import { phone, pan, aadhaar, ifsc, upi, gstin } from "india-id";
 
 phone("98765 43210");   // { valid: true, normalized: "+919876543210" }
 pan("abcde1234f");      // { valid: true, normalized: "ABCDE1234F" }
