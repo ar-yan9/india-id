@@ -1,0 +1,58 @@
+# bharat-id
+
+TypeScript library and CLI for validating Indian identifiers: mobile
+phone, PAN, Aadhaar, IFSC, UPI handle and GSTIN. Zero runtime
+dependencies, strict TypeScript, Node 20+.
+
+## What it does (and does not do)
+
+Each validator checks **format and checksum only** - the same offline
+rules the official specifications define (for example the Verhoeff
+checksum inside Aadhaar numbers, and the GSTIN check character).
+Passing a check means a value is well-formed, **not** that it exists or
+belongs to someone. There is no network call and no government-database
+verification in this package.
+
+## Install and build
+
+```bash
+npm ci
+npm run build   # tsc -> dist/
+npm test        # build + node --test
+```
+
+## Library usage
+
+```ts
+import { phone, pan, aadhaar, ifsc, upi, gstin } from "bharat-id";
+
+phone("98765 43210");   // { valid: true, normalized: "+919876543210" }
+pan("abcde1234f");      // { valid: true, normalized: "ABCDE1234F" }
+aadhaar("2999 1234 5673");
+ifsc("sbin0001234");    // { valid: true, normalized: "SBIN0001234" }
+upi("Name@OKSBI");      // { valid: true, normalized: "name@oksbi" }
+gstin("29ABCDE1234F1Z5");
+```
+
+Every validator returns `{ valid, normalized?, reason? }` - `normalized`
+is the canonical form (E.164 phone, upper-cased PAN/IFSC/GSTIN), and
+`reason` explains a rejection.
+
+## CLI
+
+```bash
+npm run build
+node dist/src/cli.js phone "+91 98765 43210"
+# {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
+```
+
+## Rules covered
+
+- **Phone**: 10 digits, series 6-9, optional +91 / 91 / 0 prefix; normalizes to E.164.
+- **PAN**: `AAAAA9999A`, 4th letter must be a valid holder-type letter.
+- **Aadhaar**: 12 digits, starts 2-9, Verhoeff checksum.
+- **IFSC**: 4 bank letters, `0`, 6 alphanumeric branch characters.
+- **UPI**: `name@bank` handle format.
+- **GSTIN**: state code 01-38, embedded PAN, entity code, `Z`, Luhn-mod-36 style checksum.
+
+CI runs the full test suite on every push (see Actions).
