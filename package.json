@@ -1,5 +1,5 @@
 {
-  "name": "bharat-id",
+  "name": "india-id",
   "version": "0.1.0",
   "description": "Format and checksum validators for Indian identifiers: phone, PAN, Aadhaar, IFSC, UPI, GSTIN. Zero dependencies.",
   "license": "MIT",
@@ -7,7 +7,7 @@
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
   "bin": {
-    "bharat-id": "dist/src/cli.js"
+    "india-id": "dist/src/cli.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
