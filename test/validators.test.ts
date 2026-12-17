@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { phone, pan, aadhaar, ifsc, upi, gstin, verhoeffCheck, verhoeffDigit } from "../src/index.js";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, verhoeffCheck, verhoeffDigit } from "../src/index.js";
 
 test("phone normalizes to E.164", () => {
   assert.deepEqual(phone("9876543210"), { valid: true, normalized: "+919876543210" });
@@ -64,5 +64,30 @@ test("gstin full checksum", () => {
   assert.equal(gstin(good).valid, true);
   const bad = body14 + chars[(36 - (sum % 36) + 1) % 36];
   assert.equal(gstin(bad).valid, false);
+  // 99 is a real state code now, so this one is rejected for its check character alone
   assert.equal(gstin("99ABCPE1234F1ZA").valid, false);
+});
+
+test("gstin accepts the two special state codes", () => {
+  // 97 is Other Territory, 99 is Centre Jurisdiction: real registrations, not typos
+  assert.equal(gstin("97ABCPE1234F1Z4").valid, true);
+  assert.equal(gstin("99ABCPE1234F1Z0").valid, true);
+  assert.equal(gstin("29ABCPE1234F1Z7").valid, true);
+});
+
+test("gstin still rejects a state code that does not exist", () => {
+  // 98 with a correct check character, so only the state rule can reject it
+  const r = gstin("98ABCPE1234F1Z2");
+  assert.equal(r.valid, false);
+  assert.match(r.reason ?? "", /state code/);
+});
+
+test("pincode checks six digits and a real leading digit", () => {
+  assert.deepEqual(pincode("110001"), { valid: true, normalized: "110001" });
+  assert.deepEqual(pincode(" 560 001 "), { valid: true, normalized: "560001" });
+  assert.deepEqual(pincode("900001"), { valid: true, normalized: "900001" });
+  assert.equal(pincode("011001").valid, false);
+  assert.equal(pincode("1100011").valid, false);
+  assert.equal(pincode("11000a").valid, false);
+  assert.equal(pincode("").valid, false);
 });
