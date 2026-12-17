@@ -1,7 +1,7 @@
 # india-id
 
 TypeScript library and CLI for validating Indian identifiers: mobile
-phone, PAN, Aadhaar, IFSC, UPI handle and GSTIN. Zero runtime
+phone, PAN, Aadhaar, IFSC, UPI handle, GSTIN and PIN code. Zero runtime
 dependencies, strict TypeScript, Node 20+.
 
 ## What it does (and does not do)
@@ -24,14 +24,15 @@ npm test        # build + node --test
 ## Library usage
 
 ```ts
-import { phone, pan, aadhaar, ifsc, upi, gstin } from "india-id";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode } from "india-id";
 
 phone("98765 43210");   // { valid: true, normalized: "+919876543210" }
-pan("abcde1234f");      // { valid: true, normalized: "ABCDE1234F" }
+pan("abcpe1234f");      // { valid: true, normalized: "ABCPE1234F" }
 aadhaar("2999 1234 5673");
 ifsc("sbin0001234");    // { valid: true, normalized: "SBIN0001234" }
 upi("Name@OKSBI");      // { valid: true, normalized: "name@oksbi" }
-gstin("29ABCDE1234F1Z5");
+gstin("29ABCPE1234F1Z7");
+pincode("560 001");     // { valid: true, normalized: "560001" }
 ```
 
 Every validator returns `{ valid, normalized?, reason? }` - `normalized`
@@ -43,6 +44,7 @@ is the canonical form (E.164 phone, upper-cased PAN/IFSC/GSTIN), and
 ```bash
 npm run build
 node dist/src/cli.js phone "+91 98765 43210"
+node dist/src/cli.js pincode "560 001"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
 
@@ -53,6 +55,8 @@ node dist/src/cli.js phone "+91 98765 43210"
 - **Aadhaar**: 12 digits, starts 2-9, Verhoeff checksum.
 - **IFSC**: 4 bank letters, `0`, 6 alphanumeric branch characters.
 - **UPI**: `name@bank` handle format.
-- **GSTIN**: state code 01-38, embedded PAN, entity code, `Z`, Luhn-mod-36 style checksum.
+- **GSTIN**: state code 01-38 (plus 97 for Other Territory and 99 for Centre
+  Jurisdiction), embedded PAN, entity code, `Z`, Luhn-mod-36 style checksum.
+- **PIN code**: 6 digits, first digit never 0 (9 is the army postal service).
 
 CI runs the full test suite on every push (see Actions).
