@@ -1,3 +1,3 @@
 export { verhoeffCheck, verhoeffDigit } from "./verhoeff.js";
-export { phone, pan, aadhaar, ifsc, upi, gstin } from "./validators.js";
+export { phone, pan, aadhaar, ifsc, upi, gstin, pincode } from "./validators.js";
 export type { Result } from "./validators.js";
