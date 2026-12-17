@@ -56,9 +56,21 @@ export function gstin(input: string): Result {
   const panPart = v.slice(2, 12);
   if (!pan(panPart).valid) return { valid: false, reason: "embedded PAN is invalid" };
   const state = Number(v.slice(0, 2));
-  if (state < 1 || state > 38) return { valid: false, reason: "state code must be 01-38" };
+  if (!gstinStateOk(state)) {
+    return { valid: false, reason: "state code must be 01-38, 97 (other territory) or 99 (centre jurisdiction)" };
+  }
   if (!gstinChecksumOk(v)) return { valid: false, reason: "checksum character mismatch" };
   return { valid: true, normalized: v };
+}
+
+/**
+ * GST state codes are 01-38 for states and union territories, plus two special
+ * codes: 97 for Other Territory and 99 for Centre Jurisdiction (UN bodies,
+ * embassies and similar). Treating 97 and 99 as typos turned away real
+ * registrations, so they are allowed and the range check stays for the rest.
+ */
+function gstinStateOk(code: number): boolean {
+  return (code >= 1 && code <= 38) || code === 97 || code === 99;
 }
 
 function gstinChecksumOk(v: string): boolean {
@@ -70,4 +82,12 @@ function gstinChecksumOk(v: string): boolean {
     sum += Math.floor(prod / 36) + (prod % 36);
   }
   return v[14] === chars[(36 - (sum % 36)) % 36];
+}
+
+/** PIN code: 6 digits, and the first one is never 0 (9 is the army postal service). */
+export function pincode(input: string): Result {
+  const v = input.replace(/\s/g, "");
+  if (!/^\d{6}$/.test(v)) return { valid: false, reason: "expected 6 digits" };
+  if (v[0] === "0") return { valid: false, reason: "PIN codes do not start with 0" };
+  return { valid: true, normalized: v };
 }
