@@ -91,3 +91,16 @@ export function pincode(input: string): Result {
   if (v[0] === "0") return { valid: false, reason: "PIN codes do not start with 0" };
   return { valid: true, normalized: v };
 }
+
+/**
+ * EPIC (voter ID) number: 3 letters then 7 digits.
+ *
+ * Format only. The letters are not a state code, whatever the folklore says:
+ * they are issued in blocks and carry no geographic meaning a reader can rely
+ * on, so this checks the shape and nothing else.
+ */
+export function epic(input: string): Result {
+  const v = input.replace(/\s/g, "").toUpperCase();
+  if (!/^[A-Z]{3}[0-9]{7}$/.test(v)) return { valid: false, reason: "expected 3 letters then 7 digits" };
+  return { valid: true, normalized: v };
+}
