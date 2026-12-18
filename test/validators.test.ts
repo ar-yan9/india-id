@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, verhoeffCheck, verhoeffDigit } from "../src/index.js";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, verhoeffCheck, verhoeffDigit } from "../src/index.js";
 
 test("phone normalizes to E.164", () => {
   assert.deepEqual(phone("9876543210"), { valid: true, normalized: "+919876543210" });
@@ -90,4 +90,19 @@ test("pincode checks six digits and a real leading digit", () => {
   assert.equal(pincode("1100011").valid, false);
   assert.equal(pincode("11000a").valid, false);
   assert.equal(pincode("").valid, false);
+});
+
+test("epic checks 3 letters then 7 digits", () => {
+  assert.deepEqual(epic("ABC1234567"), { valid: true, normalized: "ABC1234567" });
+  assert.deepEqual(epic(" abc 1234567 "), { valid: true, normalized: "ABC1234567" });
+});
+
+test("epic rejects the near misses", () => {
+  assert.equal(epic("AB1234567").valid, false);
+  assert.equal(epic("ABCD1234567").valid, false);
+  assert.equal(epic("ABC123456").valid, false);
+  assert.equal(epic("ABC12345678").valid, false);
+  assert.equal(epic("1234567890").valid, false);
+  assert.equal(epic("ABC123456A").valid, false);
+  assert.equal(epic("").valid, false);
 });
