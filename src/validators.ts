@@ -104,3 +104,17 @@ export function epic(input: string): Result {
   if (!/^[A-Z]{3}[0-9]{7}$/.test(v)) return { valid: false, reason: "expected 3 letters then 7 digits" };
   return { valid: true, normalized: v };
 }
+
+/**
+ * MICR code: the 9 digits printed at the bottom of a cheque - 3 for the city,
+ * 3 for the bank and 3 for the branch.
+ *
+ * Format only. The digits are not looked up in a bank directory, so a
+ * well-formed code can still belong to no branch, and nothing here says the
+ * cheque is genuine.
+ */
+export function micr(input: string): Result {
+  const v = input.replace(/[\s-]/g, "");
+  if (!/^\d{9}$/.test(v)) return { valid: false, reason: "expected 9 digits" };
+  return { valid: true, normalized: v };
+}
