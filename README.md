@@ -1,7 +1,8 @@
 # india-id
 
 TypeScript library and CLI for validating Indian identifiers: mobile
-phone, PAN, Aadhaar, IFSC, UPI handle, GSTIN, PIN code and EPIC (voter ID). Zero runtime
+phone, PAN, Aadhaar, IFSC, UPI handle, GSTIN, PIN code, EPIC (voter ID) and MICR
+(cheque code). Zero runtime
 dependencies, strict TypeScript, Node 20+.
 
 ## What it does (and does not do)
@@ -24,7 +25,7 @@ npm test        # build + node --test
 ## Library usage
 
 ```ts
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic } from "india-id";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr } from "india-id";
 
 phone("98765 43210");   // { valid: true, normalized: "+919876543210" }
 pan("abcpe1234f");      // { valid: true, normalized: "ABCPE1234F" }
@@ -34,6 +35,7 @@ upi("Name@OKSBI");      // { valid: true, normalized: "name@oksbi" }
 gstin("29ABCPE1234F1Z7");
 pincode("560 001");     // { valid: true, normalized: "560001" }
 epic("abc1234567");     // { valid: true, normalized: "ABC1234567" }
+micr("400 002 015");     // { valid: true, normalized: "400002015" }
 ```
 
 Every validator returns `{ valid, normalized?, reason? }` - `normalized`
@@ -47,6 +49,7 @@ npm run build
 node dist/src/cli.js phone "+91 98765 43210"
 node dist/src/cli.js pincode "560 001"
 node dist/src/cli.js epic "abc1234567"
+node dist/src/cli.js micr "400 002 015"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
 
@@ -62,5 +65,8 @@ node dist/src/cli.js epic "abc1234567"
 - **PIN code**: 6 digits, first digit never 0 (9 is the army postal service).
 - **EPIC**: 3 letters then 7 digits. Format only: the letters are not a state
   code, whatever the folklore says, so nothing is inferred from them.
+- **MICR**: 9 digits, spaces or dashes allowed on input and dropped on
+  normalisation. Format only: the city, bank and branch groups are not looked up
+  in a bank directory.
 
 CI runs the full test suite on every push (see Actions).
