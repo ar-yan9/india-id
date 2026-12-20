@@ -118,3 +118,16 @@ export function micr(input: string): Result {
   if (!/^\d{9}$/.test(v)) return { valid: false, reason: "expected 9 digits" };
   return { valid: true, normalized: v };
 }
+
+/**
+ * Indian passport number: one letter followed by seven digits.
+ *
+ * Format only. The letter carries no meaning a reader can rely on and the
+ * number is not checked against a passport register, so a well-formed value
+ * says nothing about whether the passport exists or is still valid.
+ */
+export function passport(input: string): Result {
+  const v = input.replace(/\s/g, "").toUpperCase();
+  if (!/^[A-Z][0-9]{7}$/.test(v)) return { valid: false, reason: "expected one letter then 7 digits" };
+  return { valid: true, normalized: v };
+}
