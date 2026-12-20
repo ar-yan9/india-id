@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, verhoeffCheck, verhoeffDigit } from "../src/index.js";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, verhoeffCheck, verhoeffDigit } from "../src/index.js";
 
 test("phone normalizes to E.164", () => {
   assert.deepEqual(phone("9876543210"), { valid: true, normalized: "+919876543210" });
@@ -105,4 +105,13 @@ test("epic rejects the near misses", () => {
   assert.equal(epic("1234567890").valid, false);
   assert.equal(epic("ABC123456A").valid, false);
   assert.equal(epic("").valid, false);
+});
+
+test("micr checks nine digits", () => {
+  assert.deepEqual(micr("400 002 015"), { valid: true, normalized: "400002015" });
+  assert.deepEqual(micr("400-002-015"), { valid: true, normalized: "400002015" });
+  assert.equal(micr("40000201").valid, false);
+  assert.equal(micr("4000020155").valid, false);
+  assert.equal(micr("40000A015").valid, false);
+  assert.equal(micr("").valid, false);
 });
