@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport } from "./validators.js";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle } from "./validators.js";
 
 const checkers: Record<string, (v: string) => ReturnType<typeof phone>> = {
-  phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport,
+  phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle,
 };
 
 const [type, value] = process.argv.slice(2);
 if (!type || !value || !(type in checkers)) {
-  console.error("usage: india-id <phone|pan|aadhaar|ifsc|upi|gstin|pincode|epic|micr|passport> <value>");
+  console.error("usage: india-id <phone|pan|aadhaar|ifsc|upi|gstin|pincode|epic|micr|passport|vehicle> <value>");
   process.exit(2);
 }
 const r = checkers[type](value);
