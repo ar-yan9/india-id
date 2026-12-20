@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, verhoeffCheck, verhoeffDigit } from "../src/index.js";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, verhoeffCheck, verhoeffDigit } from "../src/index.js";
 
 test("phone normalizes to E.164", () => {
   assert.deepEqual(phone("9876543210"), { valid: true, normalized: "+919876543210" });
@@ -123,4 +123,13 @@ test("passport checks one letter then seven digits", () => {
   assert.equal(passport("A123456").valid, false);
   assert.equal(passport("11234567").valid, false);
   assert.equal(passport("A12345678").valid, false);
+});
+
+test("vehicle registration accepts the state and Bharat series", () => {
+  assert.deepEqual(vehicle("ka 05 ab 1234"), { valid: true, normalized: "KA05AB1234" });
+  assert.deepEqual(vehicle("KA-05-1234"), { valid: true, normalized: "KA051234" });
+  assert.deepEqual(vehicle("22 BH 1234 AA"), { valid: true, normalized: "22BH1234AA" });
+  assert.equal(vehicle("K105AB1234").valid, false);
+  assert.equal(vehicle("KA05AB123").valid, false);
+  assert.equal(vehicle("22BH1234").valid, false);
 });
