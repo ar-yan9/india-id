@@ -1,8 +1,8 @@
 # india-id
 
 TypeScript library and CLI for validating Indian identifiers: mobile
-phone, PAN, Aadhaar, IFSC, UPI handle, GSTIN, PIN code, EPIC (voter ID) and MICR
-(cheque code). Zero runtime
+phone, PAN, Aadhaar, IFSC, UPI handle, GSTIN, PIN code, EPIC (voter ID), MICR
+(cheque code) and passport number. Zero runtime
 dependencies, strict TypeScript, Node 20+.
 
 ## What it does (and does not do)
@@ -25,7 +25,7 @@ npm test        # build + node --test
 ## Library usage
 
 ```ts
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr } from "india-id";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport } from "india-id";
 
 phone("98765 43210");   // { valid: true, normalized: "+919876543210" }
 pan("abcpe1234f");      // { valid: true, normalized: "ABCPE1234F" }
@@ -36,6 +36,7 @@ gstin("29ABCPE1234F1Z7");
 pincode("560 001");     // { valid: true, normalized: "560001" }
 epic("abc1234567");     // { valid: true, normalized: "ABC1234567" }
 micr("400 002 015");     // { valid: true, normalized: "400002015" }
+passport("a1234567");   // { valid: true, normalized: "A1234567" }
 ```
 
 Every validator returns `{ valid, normalized?, reason? }` - `normalized`
@@ -50,6 +51,7 @@ node dist/src/cli.js phone "+91 98765 43210"
 node dist/src/cli.js pincode "560 001"
 node dist/src/cli.js epic "abc1234567"
 node dist/src/cli.js micr "400 002 015"
+node dist/src/cli.js passport "a1234567"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
 
@@ -68,5 +70,7 @@ node dist/src/cli.js micr "400 002 015"
 - **MICR**: 9 digits, spaces or dashes allowed on input and dropped on
   normalisation. Format only: the city, bank and branch groups are not looked up
   in a bank directory.
+- **Passport**: one letter then 7 digits, upper-cased on normalisation. Format
+  only: nothing is checked against a passport register.
 
 CI runs the full test suite on every push (see Actions).
