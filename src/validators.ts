@@ -131,3 +131,19 @@ export function passport(input: string): Result {
   if (!/^[A-Z][0-9]{7}$/.test(v)) return { valid: false, reason: "expected one letter then 7 digits" };
   return { valid: true, normalized: v };
 }
+
+/**
+ * Vehicle registration mark, in either the state series (KA 05 AB 1234) or the
+ * Bharat series (22 BH 1234 AB).
+ *
+ * Format only. The two leading letters of a state-series mark are the state
+ * code and the digits after them are the RTO, but neither is checked against a
+ * register here, and spaces and hyphens are accepted on input and dropped on
+ * normalisation.
+ */
+export function vehicle(input: string): Result {
+  const v = input.replace(/[\s-]/g, "").toUpperCase();
+  if (/^[A-Z]{2}[0-9]{1,2}[A-Z]{0,3}[0-9]{4}$/.test(v)) return { valid: true, normalized: v };
+  if (/^[0-9]{2}BH[0-9]{4}[A-Z]{1,2}$/.test(v)) return { valid: true, normalized: v };
+  return { valid: false, reason: "expected AA00AA0000 (state series) or 00BH0000AA (Bharat series)" };
+}
