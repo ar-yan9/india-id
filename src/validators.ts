@@ -147,3 +147,16 @@ export function vehicle(input: string): Result {
   if (/^[0-9]{2}BH[0-9]{4}[A-Z]{1,2}$/.test(v)) return { valid: true, normalized: v };
   return { valid: false, reason: "expected AA00AA0000 (state series) or 00BH0000AA (Bharat series)" };
 }
+
+/**
+ * TAN: the tax deduction and collection account number, 4 letters, 5 digits and
+ * a final letter (DELH12345E).
+ *
+ * Format only. The first three letters are the jurisdiction code and the fourth
+ * is the holder type, but neither is checked against a register here.
+ */
+export function tan(input: string): Result {
+  const v = input.replace(/\s/g, "").toUpperCase();
+  if (!/^[A-Z]{4}[0-9]{5}[A-Z]$/.test(v)) return { valid: false, reason: "expected format AAAA99999A" };
+  return { valid: true, normalized: v };
+}
