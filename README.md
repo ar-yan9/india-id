@@ -25,7 +25,8 @@ npm test        # build + node --test
 ## Library usage
 
 ```ts
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan } from "india-id";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan,
+         maskAadhaar, maskPan, maskPhone } from "india-id";
 
 phone("98765 43210");   // { valid: true, normalized: "+919876543210" }
 pan("abcpe1234f");      // { valid: true, normalized: "ABCPE1234F" }
@@ -40,6 +41,18 @@ passport("a1234567");   // { valid: true, normalized: "A1234567" }
 vehicle("ka 05 ab 1234"); // { valid: true, normalized: "KA05AB1234" }
 tan("delh12345e");      // { valid: true, normalized: "DELH12345E" }
 ```
+
+## Masking for logs
+
+```ts
+maskAadhaar("2999 1234 5673"); // "XXXX XXXX 5673"
+maskPan("abcpe1234f");         // "XXXXXX234F"
+maskPhone("9876543210");       // "+91XXXXXX3210"
+```
+
+A validator proves a value is well formed; it does not make it safe to print.
+These keep the tail a person recognises and hide the rest, and they return
+`null` for an input they do not understand rather than a half-masked string.
 
 Every validator returns `{ valid, normalized?, reason? }` - `normalized`
 is the canonical form (E.164 phone, upper-cased PAN/IFSC/GSTIN), and
