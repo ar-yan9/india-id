@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, verhoeffCheck, verhoeffDigit } from "../src/index.js";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, maskAadhaar, maskPan, maskPhone, verhoeffCheck, verhoeffDigit } from "../src/index.js";
 
 test("phone normalizes to E.164", () => {
   assert.deepEqual(phone("9876543210"), { valid: true, normalized: "+919876543210" });
@@ -140,4 +140,17 @@ test("tan checks four letters, five digits and a letter", () => {
   assert.equal(tan("DEL12345E").valid, false);
   assert.equal(tan("DELH1234E").valid, false);
   assert.equal(tan("DELH12345").valid, false);
+});
+
+test("masks keep the tail and hide the rest", () => {
+  assert.equal(maskAadhaar("2999 1234 5673"), "XXXX XXXX 5673");
+  assert.equal(maskPan("abcpe1234f"), "XXXXXX234F");
+  assert.equal(maskPhone("+91 98765 43210"), "+91XXXXXX3210");
+  assert.equal(maskPhone("9876543210"), "+91XXXXXX3210");
+});
+
+test("masks refuse a shape they do not understand", () => {
+  assert.equal(maskAadhaar("12345"), null);
+  assert.equal(maskPan("not-a-pan"), null);
+  assert.equal(maskPhone("12345"), null);
 });
