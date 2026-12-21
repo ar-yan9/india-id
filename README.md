@@ -19,7 +19,7 @@ verification in this package.
 ```bash
 npm ci
 npm run build   # tsc -> dist/
-npm test        # build + node --test
+npm test        # build + node --test over every file in dist/test
 ```
 
 ## Library usage
