@@ -1,0 +1,38 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const cli = join(here, "..", "src", "cli.js");
+
+function run(args: string[]): { code: number; out: string } {
+  try {
+    const out = execFileSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+    return { code: 0, out };
+  } catch (error) {
+    const failed = error as { status?: number; stdout?: string };
+    return { code: failed.status ?? 1, out: failed.stdout ?? "" };
+  }
+}
+
+test("cli answers valid input with exit 0 and normalised JSON", () => {
+  const { code, out } = run(["pincode", "560 001"]);
+  assert.equal(code, 0);
+  const body = JSON.parse(out);
+  assert.equal(body.valid, true);
+  assert.equal(body.normalized, "560001");
+});
+
+test("cli answers invalid input with exit 1", () => {
+  const { code, out } = run(["pincode", "0123"]);
+  assert.equal(code, 1);
+  assert.equal(JSON.parse(out).valid, false);
+});
+
+test("cli refuses an unknown validator with exit 2", () => {
+  const { code, out } = run(["nonsense", "x"]);
+  assert.equal(code, 2);
+  assert.equal(out, "");
+});
