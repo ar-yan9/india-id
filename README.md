@@ -2,7 +2,7 @@
 
 TypeScript library and CLI for validating Indian identifiers: mobile
 phone, PAN, Aadhaar, IFSC, UPI handle, GSTIN, PIN code, EPIC (voter ID), MICR
-(cheque code), passport number and vehicle registration. Zero runtime
+(cheque code), passport number, vehicle registration and TAN. Zero runtime
 dependencies, strict TypeScript, Node 20+.
 
 ## What it does (and does not do)
@@ -25,7 +25,7 @@ npm test        # build + node --test
 ## Library usage
 
 ```ts
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle } from "india-id";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan } from "india-id";
 
 phone("98765 43210");   // { valid: true, normalized: "+919876543210" }
 pan("abcpe1234f");      // { valid: true, normalized: "ABCPE1234F" }
@@ -38,6 +38,7 @@ epic("abc1234567");     // { valid: true, normalized: "ABC1234567" }
 micr("400 002 015");     // { valid: true, normalized: "400002015" }
 passport("a1234567");   // { valid: true, normalized: "A1234567" }
 vehicle("ka 05 ab 1234"); // { valid: true, normalized: "KA05AB1234" }
+tan("delh12345e");      // { valid: true, normalized: "DELH12345E" }
 ```
 
 Every validator returns `{ valid, normalized?, reason? }` - `normalized`
@@ -54,6 +55,7 @@ node dist/src/cli.js epic "abc1234567"
 node dist/src/cli.js micr "400 002 015"
 node dist/src/cli.js passport "a1234567"
 node dist/src/cli.js vehicle "ka 05 ab 1234"
+node dist/src/cli.js tan "delh12345e"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
 
@@ -74,6 +76,8 @@ node dist/src/cli.js vehicle "ka 05 ab 1234"
   in a bank directory.
 - **Passport**: one letter then 7 digits, upper-cased on normalisation. Format
   only: nothing is checked against a passport register.
+- **TAN**: 4 letters, 5 digits, 1 letter, upper-cased on normalisation. Format
+  only: the jurisdiction code is not looked up.
 - **Vehicle registration**: state series `AA00AA0000` (series letters optional)
   or Bharat series `00BH0000AA`, upper-cased and stripped of spaces and dashes.
   Format only: the state and RTO codes are not looked up.
