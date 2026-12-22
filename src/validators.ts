@@ -156,10 +156,11 @@ export function vehicle(input: string): Result {
  * is the holder type, but neither is checked against a register here.
  */
 /**
- * The two-letter state/union-territory codes MCA prints in a CIN. Older codes
- * (OR, CT, UA, UK, TS) still appear on company records, so both spellings pass.
+ * The two-letter state/union-territory codes Indian registries print. Older
+ * codes (OR, CT, UA, UK, TS) still appear on real records, so both spellings
+ * pass. Shared by the CIN and driving-licence rules.
  */
-const CIN_STATES = new Set([
+const STATE_CODES = new Set([
   "AN", "AP", "AR", "AS", "BR", "CH", "CT", "CG", "DD", "DL", "DN", "GA", "GJ", "HR", "HP",
   "JK", "JH", "KA", "KL", "LD", "MH", "MP", "ML", "MN", "MZ", "NL", "OD", "OR", "PB", "PY",
   "RJ", "SK", "TN", "TS", "TG", "TR", "UA", "UK", "UP", "UT", "WB",
@@ -175,7 +176,23 @@ export function cin(input: string): Result {
   if (!/^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/.test(v))
     return { valid: false, reason: "expected format L99999AA9999AAA999999" };
   const state = v.slice(6, 8);
-  if (!CIN_STATES.has(state)) return { valid: false, reason: `unknown state code ${state}` };
+  if (!STATE_CODES.has(state)) return { valid: false, reason: `unknown state code ${state}` };
+  return { valid: true, normalized: v };
+}
+
+/**
+ * Driving licence: 15 characters, two-letter state code, two-digit RTO code,
+ * four-digit issue year, seven-digit serial. Format only: the RTO and the
+ * serial are not looked up in the transport register.
+ */
+export function dl(input: string): Result {
+  const v = input.replace(/[\s-]/g, "").toUpperCase();
+  if (!/^[A-Z]{2}[0-9]{13}$/.test(v)) return { valid: false, reason: "expected format AA9999999999999" };
+  const state = v.slice(0, 2);
+  if (!STATE_CODES.has(state)) return { valid: false, reason: `unknown state code ${state}` };
+  const year = Number(v.slice(4, 8));
+  if (year < 1939 || year > new Date().getFullYear())
+    return { valid: false, reason: `issue year ${year} out of range` };
   return { valid: true, normalized: v };
 }
 

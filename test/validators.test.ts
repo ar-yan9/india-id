@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, maskAadhaar, maskPan, maskPhone, verhoeffCheck, verhoeffDigit } from "../src/index.js";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl, maskAadhaar, maskPan, maskPhone, verhoeffCheck, verhoeffDigit } from "../src/index.js";
 
 test("phone normalizes to E.164", () => {
   assert.deepEqual(phone("9876543210"), { valid: true, normalized: "+919876543210" });
@@ -150,6 +150,16 @@ test("cin checks the 21-character shape and the state code", () => {
   assert.equal(cin("X74999KA2016PTC098765").valid, false);
   assert.equal(cin("U7499KA2016PTC098765").valid, false);
   assert.equal(cin("U74999KA2016PTC09876").valid, false);
+});
+
+test("dl checks the 15-character shape, the state and the year", () => {
+  assert.deepEqual(dl("ka05 2019 0001234"), { valid: true, normalized: "KA0520190001234" });
+  assert.deepEqual(dl("ka-05-2019-0001234"), { valid: true, normalized: "KA0520190001234" });
+  assert.deepEqual(dl("dl0120180009876"), { valid: true, normalized: "DL0120180009876" });
+  assert.equal(dl("ZZ0520190001234").valid, false);
+  assert.equal(dl("KA052019000123").valid, false);
+  assert.equal(dl("KA0518000001234").valid, false);
+  assert.equal(dl("K10520190001234").valid, false);
 });
 
 test("masks keep the tail and hide the rest", () => {
