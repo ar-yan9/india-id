@@ -2,7 +2,7 @@
 
 TypeScript library and CLI for validating Indian identifiers: mobile
 phone, PAN, Aadhaar, IFSC, UPI handle, GSTIN, PIN code, EPIC (voter ID), MICR
-(cheque code), passport number, vehicle registration, TAN and CIN. Zero runtime
+(cheque code), passport number, vehicle registration, TAN, CIN and driving licence. Zero runtime
 dependencies, strict TypeScript, Node 20+.
 
 ## What it does (and does not do)
@@ -41,6 +41,7 @@ passport("a1234567");   // { valid: true, normalized: "A1234567" }
 vehicle("ka 05 ab 1234"); // { valid: true, normalized: "KA05AB1234" }
 tan("delh12345e");      // { valid: true, normalized: "DELH12345E" }
 cin("u74999ka2016ptc098765"); // { valid: true, normalized: "U74999KA2016PTC098765" }
+dl("ka05 2019 0001234");     // { valid: true, normalized: "KA0520190001234" }
 ```
 
 ## Masking for logs
@@ -71,6 +72,7 @@ node dist/src/cli.js passport "a1234567"
 node dist/src/cli.js vehicle "ka 05 ab 1234"
 node dist/src/cli.js tan "delh12345e"
 node dist/src/cli.js cin "u74999 ka 2016 ptc 098765"
+node dist/src/cli.js dl "ka05 2019 0001234"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
 
@@ -96,6 +98,9 @@ node dist/src/cli.js cin "u74999 ka 2016 ptc 098765"
 - **Vehicle registration**: state series `AA00AA0000` (series letters optional)
   or Bharat series `00BH0000AA`, upper-cased and stripped of spaces and dashes.
   Format only: the state and RTO codes are not looked up.
+- **Driving licence**: 15 characters, `AA` state code, two-digit RTO code,
+  four-digit issue year between 1939 and today, seven-digit serial. Format
+  only: the RTO and the serial are not looked up in the transport register.
 - **CIN**: 21 characters, `L`/`U`, five industry digits, a two-letter state
   code, four-digit year, three-letter company type, six-digit registration
   number. The state code must be one MCA prints, old and current spellings
