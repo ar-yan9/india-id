@@ -155,6 +155,30 @@ export function vehicle(input: string): Result {
  * Format only. The first three letters are the jurisdiction code and the fourth
  * is the holder type, but neither is checked against a register here.
  */
+/**
+ * The two-letter state/union-territory codes MCA prints in a CIN. Older codes
+ * (OR, CT, UA, UK, TS) still appear on company records, so both spellings pass.
+ */
+const CIN_STATES = new Set([
+  "AN", "AP", "AR", "AS", "BR", "CH", "CT", "CG", "DD", "DL", "DN", "GA", "GJ", "HR", "HP",
+  "JK", "JH", "KA", "KL", "LD", "MH", "MP", "ML", "MN", "MZ", "NL", "OD", "OR", "PB", "PY",
+  "RJ", "SK", "TN", "TS", "TG", "TR", "UA", "UK", "UP", "UT", "WB",
+]);
+
+/**
+ * CIN: the 21-character company identification number MCA issues.
+ * Format only: the number is checked for shape and a known state code, never
+ * against the MCA register.
+ */
+export function cin(input: string): Result {
+  const v = input.replace(/\s/g, "").toUpperCase();
+  if (!/^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/.test(v))
+    return { valid: false, reason: "expected format L99999AA9999AAA999999" };
+  const state = v.slice(6, 8);
+  if (!CIN_STATES.has(state)) return { valid: false, reason: `unknown state code ${state}` };
+  return { valid: true, normalized: v };
+}
+
 export function tan(input: string): Result {
   const v = input.replace(/\s/g, "").toUpperCase();
   if (!/^[A-Z]{4}[0-9]{5}[A-Z]$/.test(v)) return { valid: false, reason: "expected format AAAA99999A" };
