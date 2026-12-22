@@ -2,7 +2,7 @@
 
 TypeScript library and CLI for validating Indian identifiers: mobile
 phone, PAN, Aadhaar, IFSC, UPI handle, GSTIN, PIN code, EPIC (voter ID), MICR
-(cheque code), passport number, vehicle registration and TAN. Zero runtime
+(cheque code), passport number, vehicle registration, TAN and CIN. Zero runtime
 dependencies, strict TypeScript, Node 20+.
 
 ## What it does (and does not do)
@@ -40,6 +40,7 @@ micr("400 002 015");     // { valid: true, normalized: "400002015" }
 passport("a1234567");   // { valid: true, normalized: "A1234567" }
 vehicle("ka 05 ab 1234"); // { valid: true, normalized: "KA05AB1234" }
 tan("delh12345e");      // { valid: true, normalized: "DELH12345E" }
+cin("u74999ka2016ptc098765"); // { valid: true, normalized: "U74999KA2016PTC098765" }
 ```
 
 ## Masking for logs
@@ -69,6 +70,7 @@ node dist/src/cli.js micr "400 002 015"
 node dist/src/cli.js passport "a1234567"
 node dist/src/cli.js vehicle "ka 05 ab 1234"
 node dist/src/cli.js tan "delh12345e"
+node dist/src/cli.js cin "u74999 ka 2016 ptc 098765"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
 
@@ -94,5 +96,10 @@ node dist/src/cli.js tan "delh12345e"
 - **Vehicle registration**: state series `AA00AA0000` (series letters optional)
   or Bharat series `00BH0000AA`, upper-cased and stripped of spaces and dashes.
   Format only: the state and RTO codes are not looked up.
+- **CIN**: 21 characters, `L`/`U`, five industry digits, a two-letter state
+  code, four-digit year, three-letter company type, six-digit registration
+  number. The state code must be one MCA prints, old and current spellings
+  both (OR and OD, CT and CG, UA/UK and UT); the number itself is not looked up
+  in the MCA register.
 
 CI runs the full test suite on every push (see Actions).
