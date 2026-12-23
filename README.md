@@ -59,6 +59,22 @@ A validator proves a value is well formed; it does not make it safe to print.
 These keep the tail a person recognises and hide the rest, and they return
 `null` for an input they do not understand rather than a half-masked string.
 
+## Detect
+
+```ts
+import { detect } from "india-id";
+
+detect("29ABCPE1234F1Z7"); // "gstin"
+detect("+91 98765 43210"); // "phone"
+detect("hello");           // null
+```
+
+`detect` says what one string looks like, so a log viewer or a form does not
+have to try every validator itself. It answers with the first type whose shape
+the value matches, checking the distinctive shapes before the plain ones
+(GSTIN, CIN and DL before PAN and TAN, and so on), and `null` when nothing
+accepts it - a near miss is not guessed into a type.
+
 Every validator returns `{ valid, normalized?, reason? }` - `normalized`
 is the canonical form (E.164 phone, upper-cased PAN/IFSC/GSTIN), and
 `reason` explains a rejection.
