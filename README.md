@@ -50,6 +50,9 @@ dl("ka05 2019 0001234");     // { valid: true, normalized: "KA0520190001234" }
 maskAadhaar("2999 1234 5673"); // "XXXX XXXX 5673"
 maskPan("abcpe1234f");         // "XXXXXX234F"
 maskPhone("9876543210");       // "+91XXXXXX3210"
+maskGstin("29ABCPE1234F1Z7");  // "XXXXXXXXXXXF1Z7"
+maskCin("U74999KA2016PTC098765"); // "XXXXXXXXXXXXXXXXX8765"
+maskDl("KA05 2019 0001234");   // "XXXXXXXXXXX1234"
 ```
 
 A validator proves a value is well formed; it does not make it safe to print.
