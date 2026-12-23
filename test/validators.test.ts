@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl, maskAadhaar, maskPan, maskPhone, verhoeffCheck, verhoeffDigit } from "../src/index.js";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl, maskAadhaar, maskPan, maskPhone, maskGstin, maskCin, maskDl, verhoeffCheck, verhoeffDigit } from "../src/index.js";
 
 test("phone normalizes to E.164", () => {
   assert.deepEqual(phone("9876543210"), { valid: true, normalized: "+919876543210" });
@@ -169,8 +169,17 @@ test("masks keep the tail and hide the rest", () => {
   assert.equal(maskPhone("9876543210"), "+91XXXXXX3210");
 });
 
+test("masks cover the newer identifiers too", () => {
+  assert.equal(maskGstin("29abcpe1234f1z7"), "XXXXXXXXXXXF1Z7");
+  assert.equal(maskCin("u74999ka2016ptc098765"), "XXXXXXXXXXXXXXXXX8765");
+  assert.equal(maskDl("ka05 2019 0001234"), "XXXXXXXXXXX1234");
+});
+
 test("masks refuse a shape they do not understand", () => {
   assert.equal(maskAadhaar("12345"), null);
   assert.equal(maskPan("not-a-pan"), null);
   assert.equal(maskPhone("12345"), null);
+  assert.equal(maskGstin("29abcpe1234f1z"), null);
+  assert.equal(maskCin("u74999ka2016ptc09876"), null);
+  assert.equal(maskDl("ka05 2019 000123"), null);
 });

@@ -1,4 +1,4 @@
 export { verhoeffCheck, verhoeffDigit } from "./verhoeff.js";
 export { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl } from "./validators.js";
 export type { Result } from "./validators.js";
-export { maskAadhaar, maskPan, maskPhone } from "./mask.js";
+export { maskAadhaar, maskPan, maskPhone, maskGstin, maskCin, maskDl } from "./mask.js";

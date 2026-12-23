@@ -32,3 +32,24 @@ export function maskPhone(input: string): string | null {
   if (ten === null) return null;
   return `+91XXXXXX${ten.slice(-4)}`;
 }
+
+/** GSTIN: 15 characters in, `XXXXXXXXXXX1Z7` out - the last four survive. */
+export function maskGstin(input: string): string | null {
+  const v = input.trim().toUpperCase();
+  if (!/^\d{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v)) return null;
+  return `${"X".repeat(11)}${v.slice(-4)}`;
+}
+
+/** CIN: 21 characters in, `XXXXXXXXXXXXXXXXX8765` out. */
+export function maskCin(input: string): string | null {
+  const v = input.replace(/\s/g, "").toUpperCase();
+  if (!/^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/.test(v)) return null;
+  return `${"X".repeat(17)}${v.slice(-4)}`;
+}
+
+/** Driving licence: 15 characters in, `XXXXXXXXXXX1234` out. */
+export function maskDl(input: string): string | null {
+  const v = input.replace(/[\s-]/g, "").toUpperCase();
+  if (!/^[A-Z]{2}[0-9]{13}$/.test(v)) return null;
+  return `${"X".repeat(11)}${v.slice(-4)}`;
+}
