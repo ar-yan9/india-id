@@ -53,3 +53,44 @@ export function maskDl(input: string): string | null {
   if (!/^[A-Z]{2}[0-9]{13}$/.test(v)) return null;
   return `${"X".repeat(11)}${v.slice(-4)}`;
 }
+
+/** IFSC: 11 characters in, `XXXXXXX1234` out - the branch code survives. */
+export function maskIfsc(input: string): string | null {
+  const v = input.trim().toUpperCase();
+  if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(v)) return null;
+  return `${"X".repeat(7)}${v.slice(-4)}`;
+}
+
+/** EPIC: 10 characters in, `XXXXXX4567` out. */
+export function maskEpic(input: string): string | null {
+  const v = input.trim().toUpperCase();
+  if (!/^[A-Z]{3}[0-9]{7}$/.test(v)) return null;
+  return `${"X".repeat(6)}${v.slice(-4)}`;
+}
+
+/** Vehicle registration: `AA00AA0000` in, `XXXXXX1234` out. */
+export function maskVehicle(input: string): string | null {
+  const v = input.replace(/[\s-]/g, "").toUpperCase();
+  if (!/^[A-Z]{2}[0-9]{2}[A-Z]{0,3}[0-9]{4}$/.test(v)) return null;
+  return `${"X".repeat(v.length - 4)}${v.slice(-4)}`;
+}
+
+/** Passport: one letter and seven digits in, `XXXXX4567` out. */
+export function maskPassport(input: string): string | null {
+  const v = input.trim().toUpperCase();
+  if (!/^[A-Z][0-9]{7}$/.test(v)) return null;
+  return `${"X".repeat(5)}${v.slice(-4)}`;
+}
+
+/**
+ * UPI: `name@bank` in, `XXXX@bank` out. The handle is what a support person
+ * needs to see; the part that names the person is what has to go.
+ */
+export function maskUpi(input: string): string | null {
+  const v = input.trim().toLowerCase();
+  const at = v.lastIndexOf("@");
+  if (at < 1 || at === v.length - 1) return null;
+  const handle = v.slice(at + 1);
+  if (!/^[a-z][a-z0-9]{1,}$/.test(handle)) return null;
+  return `XXXX@${handle}`;
+}
