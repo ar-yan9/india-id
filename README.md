@@ -53,7 +53,15 @@ maskPhone("9876543210");       // "+91XXXXXX3210"
 maskGstin("29ABCPE1234F1Z7");  // "XXXXXXXXXXXF1Z7"
 maskCin("U74999KA2016PTC098765"); // "XXXXXXXXXXXXXXXXX8765"
 maskDl("KA05 2019 0001234");   // "XXXXXXXXXXX1234"
+maskIfsc("SBIN0001234");       // "XXXXXXX1234"
+maskEpic("ABC1234567");        // "XXXXXX4567"
+maskVehicle("KA05AB1234");     // "XXXXXX1234"
+maskPassport("A1234567");      // "XXXXX4567"
+maskUpi("Name@OKSBI");         // "XXXX@oksbi"
 ```
+
+Every identifier the library validates has a mask, so a log line can show which
+record a value belongs to without printing the value itself.
 
 A validator proves a value is well formed; it does not make it safe to print.
 These keep the tail a person recognises and hide the rest, and they return
