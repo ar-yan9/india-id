@@ -36,3 +36,15 @@ test("cli refuses an unknown validator with exit 2", () => {
   assert.equal(code, 2);
   assert.equal(out, "");
 });
+
+test("cli detect names the identifier and exits 0", () => {
+  const { code, out } = run(["detect", "29ABCPE1234F1Z7"]);
+  assert.equal(code, 0);
+  assert.equal(JSON.parse(out).found, "gstin");
+});
+
+test("cli detect exits 1 when nothing matches", () => {
+  const { code, out } = run(["detect", "hello"]);
+  assert.equal(code, 1);
+  assert.equal(JSON.parse(out).found, null);
+});
