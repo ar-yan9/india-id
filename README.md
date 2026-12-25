@@ -99,6 +99,7 @@ node dist/src/cli.js passport "a1234567"
 node dist/src/cli.js vehicle "ka 05 ab 1234"
 node dist/src/cli.js tan "delh12345e"
 node dist/src/cli.js cin "u74999 ka 2016 ptc 098765"
+node dist/src/cli.js detect "29ABCPE1234F1Z7"   # {"type":"detect","input":"…","found":"gstin"}
 node dist/src/cli.js dl "ka05 2019 0001234"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
