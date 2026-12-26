@@ -48,3 +48,19 @@ test("cli detect exits 1 when nothing matches", () => {
   assert.equal(code, 1);
   assert.equal(JSON.parse(out).found, null);
 });
+
+test("cli masks a value and does not echo it", () => {
+  const { code, out } = run(["mask", "2999 1234 5673"]);
+  assert.equal(code, 0);
+  const body = JSON.parse(out);
+  assert.equal(body.type, "mask");
+  assert.equal(body.found, "aadhaar");
+  assert.equal(body.masked, "XXXX XXXX 5673");
+  assert.equal(out.includes("2999"), false);
+});
+
+test("cli refuses a value it cannot name", () => {
+  const { code, out } = run(["mask", "hello world"]);
+  assert.equal(code, 1);
+  assert.deepEqual(JSON.parse(out), { type: "mask", found: null, masked: null });
+});
