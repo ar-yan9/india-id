@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl, maskAadhaar, maskPan, maskPhone, maskGstin, maskCin, maskDl, maskIfsc, maskEpic, maskVehicle, maskPassport, maskUpi, verhoeffCheck, verhoeffDigit } from "../src/index.js";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl, maskAadhaar, maskPan, maskPhone, maskGstin, maskCin, maskDl, maskIfsc, maskEpic, maskVehicle, maskPassport, maskUpi, maskTan, maskMicr, maskPincode, mask, verhoeffCheck, verhoeffDigit } from "../src/index.js";
 
 test("phone normalizes to E.164", () => {
   assert.deepEqual(phone("9876543210"), { valid: true, normalized: "+919876543210" });
@@ -195,4 +195,23 @@ test("masks refuse a shape they do not understand", () => {
   assert.equal(maskVehicle("ka05ab123"), null);
   assert.equal(maskPassport("1234567"), null);
   assert.equal(maskUpi("no-handle"), null);
+});
+
+test("masks cover the identifiers that had none", () => {
+  assert.equal(maskTan("delh12345b"), "XXXXXX345B");
+  assert.equal(maskMicr("400 002 015"), "XXXXX2015");
+  assert.equal(maskPincode("560 001"), "XXXX01");
+  assert.equal(maskTan("not-a-tan"), null);
+  assert.equal(maskMicr("40000201"), null);
+  assert.equal(maskPincode("011001"), null);
+});
+
+test("mask finds the type itself and never guesses", () => {
+  assert.equal(mask("2999 1234 5673"), "XXXX XXXX 5673");
+  assert.equal(mask("abcpe1234f"), "XXXXXX234F");
+  assert.equal(mask("+91 98765 43210"), "+91XXXXXX3210");
+  assert.equal(mask("29ABCPE1234F1Z7"), "XXXXXXXXXXXF1Z7");
+  assert.equal(mask("name@okhdfcbank"), "XXXX@okhdfcbank");
+  assert.equal(mask("hello world"), null);
+  assert.equal(mask(""), null);
 });
