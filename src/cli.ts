@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl } from "./validators.js";
 import { detect } from "./detect.js";
+import { mask } from "./mask.js";
 
 const checkers: Record<string, (v: string) => ReturnType<typeof phone>> = {
   phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl,
@@ -13,8 +14,16 @@ if (type === "detect" && value) {
   console.log(JSON.stringify({ type: "detect", input: value, found }));
   process.exit(found ? 0 : 1);
 }
+if (type === "mask" && value) {
+  // The masked form only: printing the input back would put the identifier in
+  // the log this command exists to keep it out of.
+  const found = detect(value);
+  const masked = mask(value);
+  console.log(JSON.stringify({ type: "mask", found, masked }));
+  process.exit(masked ? 0 : 1);
+}
 if (!type || !value || !(type in checkers)) {
-  console.error("usage: india-id <phone|pan|aadhaar|ifsc|upi|gstin|pincode|epic|micr|passport|vehicle|tan|cin|dl|detect> <value>");
+  console.error("usage: india-id <phone|pan|aadhaar|ifsc|upi|gstin|pincode|epic|micr|passport|vehicle|tan|cin|dl|detect|mask> <value>");
   process.exit(2);
 }
 const r = checkers[type](value);

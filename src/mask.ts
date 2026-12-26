@@ -7,6 +7,7 @@
  * as null instead of a half-masked string a reader could mistake for the real
  * one.
  */
+import { detect, type IdentifierType } from "./detect.js";
 
 /** Aadhaar: 12 digits in, `XXXX XXXX 1234` out. */
 export function maskAadhaar(input: string): string | null {
@@ -93,4 +94,56 @@ export function maskUpi(input: string): string | null {
   const handle = v.slice(at + 1);
   if (!/^[a-z][a-z0-9]{1,}$/.test(handle)) return null;
   return `XXXX@${handle}`;
+}
+
+/** TAN: four letters, five digits and a letter in, `XXXXXX345B` out. */
+export function maskTan(input: string): string | null {
+  const v = input.replace(/\s/g, "").toUpperCase();
+  if (!/^[A-Z]{4}[0-9]{5}[A-Z]$/.test(v)) return null;
+  return `${"X".repeat(6)}${v.slice(-4)}`;
+}
+
+/** MICR: nine digits in, `XXXXX2015` out. */
+export function maskMicr(input: string): string | null {
+  const v = input.replace(/[\s-]/g, "");
+  if (!/^\d{9}$/.test(v)) return null;
+  return `${"X".repeat(5)}${v.slice(-4)}`;
+}
+
+/** PIN code: six digits in, `XX0001` out. A PIN is a place, not a person, but
+ * the masker keeps one shape for every identifier so a caller never has to
+ * decide which strings are safe to print. */
+export function maskPincode(input: string): string | null {
+  const v = input.replace(/\s/g, "");
+  if (!/^\d{6}$/.test(v) || v[0] === "0") return null;
+  return `${"X".repeat(4)}${v.slice(-2)}`;
+}
+
+/** Which masker answers for a type `detect` can name. */
+const maskers: Record<IdentifierType, (input: string) => string | null> = {
+  aadhaar: maskAadhaar,
+  cin: maskCin,
+  dl: maskDl,
+  epic: maskEpic,
+  gstin: maskGstin,
+  ifsc: maskIfsc,
+  micr: maskMicr,
+  pan: maskPan,
+  passport: maskPassport,
+  phone: maskPhone,
+  pincode: maskPincode,
+  tan: maskTan,
+  upi: maskUpi,
+  vehicle: maskVehicle,
+};
+
+/**
+ * Mask any identifier this library can name. The type is detected first, so a
+ * caller holding a string from a log does not have to know what it is; a value
+ * nothing recognises comes back as null rather than a half-masked guess.
+ */
+export function mask(input: string): string | null {
+  const type = detect(input);
+  if (!type) return null;
+  return maskers[type](input);
 }
