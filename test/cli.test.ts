@@ -64,3 +64,12 @@ test("cli refuses a value it cannot name", () => {
   assert.equal(code, 1);
   assert.deepEqual(JSON.parse(out), { type: "mask", found: null, masked: null });
 });
+
+test("cli scrubs a line and says how many values it hid", () => {
+  const { code, out } = run(["scrub", "pan abcpe1234f, call +919876543210"]);
+  assert.equal(code, 0);
+  const body = JSON.parse(out);
+  assert.equal(body.type, "scrub");
+  assert.equal(body.masked, 2);
+  assert.equal(body.text, "pan XXXXXX234F, call +91XXXXXX3210");
+});
