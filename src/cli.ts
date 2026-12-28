@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl } from "./validators.js";
 import { detect } from "./detect.js";
-import { mask } from "./mask.js";
+import { mask, scrub } from "./mask.js";
 
 const checkers: Record<string, (v: string) => ReturnType<typeof phone>> = {
   phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl,
@@ -22,8 +22,15 @@ if (type === "mask" && value) {
   console.log(JSON.stringify({ type: "mask", found, masked }));
   process.exit(masked ? 0 : 1);
 }
+if (type === "scrub" && value) {
+  // The scrubbed line and how many values it hid: the count is what tells a
+  // reader whether to trust the output for this kind of text.
+  const { text, masked } = scrub(value);
+  console.log(JSON.stringify({ type: "scrub", masked, text }));
+  process.exit(0);
+}
 if (!type || !value || !(type in checkers)) {
-  console.error("usage: india-id <phone|pan|aadhaar|ifsc|upi|gstin|pincode|epic|micr|passport|vehicle|tan|cin|dl|detect|mask> <value>");
+  console.error("usage: india-id <phone|pan|aadhaar|ifsc|upi|gstin|pincode|epic|micr|passport|vehicle|tan|cin|dl|detect|mask|scrub> <value>");
   process.exit(2);
 }
 const r = checkers[type](value);

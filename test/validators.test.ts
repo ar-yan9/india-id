@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl, maskAadhaar, maskPan, maskPhone, maskGstin, maskCin, maskDl, maskIfsc, maskEpic, maskVehicle, maskPassport, maskUpi, maskTan, maskMicr, maskPincode, mask, verhoeffCheck, verhoeffDigit } from "../src/index.js";
+import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl, maskAadhaar, maskPan, maskPhone, maskGstin, maskCin, maskDl, maskIfsc, maskEpic, maskVehicle, maskPassport, maskUpi, maskTan, maskMicr, maskPincode, mask, scrub, verhoeffCheck, verhoeffDigit } from "../src/index.js";
 
 test("phone normalizes to E.164", () => {
   assert.deepEqual(phone("9876543210"), { valid: true, normalized: "+919876543210" });
@@ -214,4 +214,17 @@ test("mask finds the type itself and never guesses", () => {
   assert.equal(mask("name@okhdfcbank"), "XXXX@okhdfcbank");
   assert.equal(mask("hello world"), null);
   assert.equal(mask(""), null);
+});
+
+test("scrub hides every identifier in a line and keeps the punctuation", () => {
+  const line = "worker +919876543210 pan abcpe1234f, aadhaar 2999 1234 5673";
+  const { text, masked } = scrub(line);
+  assert.equal(masked, 2);
+  assert.equal(text, "worker +91XXXXXX3210 pan XXXXXX234F, aadhaar 2999 1234 5673");
+});
+
+test("scrub leaves a line with no identifier alone", () => {
+  const { text, masked } = scrub("nothing to hide here");
+  assert.equal(masked, 0);
+  assert.equal(text, "nothing to hide here");
 });

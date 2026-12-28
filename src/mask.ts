@@ -147,3 +147,39 @@ export function mask(input: string): string | null {
   if (!type) return null;
   return maskers[type](input);
 }
+
+/** A scrubbed text, and how many identifiers were replaced in it. */
+export interface Scrubbed {
+  text: string;
+  masked: number;
+}
+
+/**
+ * Mask every identifier inside a longer string, such as a log line.
+ *
+ * Only whole whitespace-separated tokens are considered, and the punctuation
+ * around a token is kept: "PAN ABCPE1234F," becomes "PAN XXXXXX234F,". That
+ * limit is the honest one - an identifier split by spaces, like a 12-digit
+ * number typed in groups of four, is not one token and is not caught. This is
+ * a scrubber for logs that print one value per token, not a promise that a
+ * text is safe to publish; read the count it returns and look at the result.
+ */
+export function scrub(input: string): Scrubbed {
+  let masked = 0;
+  const text = input
+    .split(/(\s+)/)
+    .map((token) => {
+      if (!token || /^\s+$/.test(token)) return token;
+      // A leading "+" belongs to the phone number, so it is not treated as punctuation.
+      const lead = token.match(/^[^A-Za-z0-9+]*/)?.[0] ?? "";
+      const trail = token.match(/[^A-Za-z0-9]*$/)?.[0] ?? "";
+      const core = token.slice(lead.length, token.length - trail.length);
+      if (!core) return token;
+      const hidden = mask(core);
+      if (!hidden) return token;
+      masked += 1;
+      return `${lead}${hidden}${trail}`;
+    })
+    .join("");
+  return { text, masked };
+}

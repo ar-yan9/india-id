@@ -74,6 +74,20 @@ mask("560 001");          // "XXXX01"
 mask("hello world");      // null
 ```
 
+`scrub(line)` does the same for a whole log line: it masks every identifier it
+finds as a whole whitespace-separated token, keeps the punctuation around it,
+and returns how many it hid. The count is there to be read - a line where
+nothing was hidden is a line the scrubber did not understand, not a line that
+was proven clean. An identifier split by spaces (a 12-digit number typed in
+groups of four, say) is not one token and is not caught.
+
+```ts
+import { scrub } from "india-id";
+
+scrub("pan abcpe1234f, call +919876543210");
+// { text: "pan XXXXXX234F, call +91XXXXXX3210", masked: 2 }
+```
+
 A validator proves a value is well formed; it does not make it safe to print.
 These keep the tail a person recognises and hide the rest, and they return
 `null` for an input they do not understand rather than a half-masked string.
@@ -112,6 +126,8 @@ node dist/src/cli.js tan "delh12345e"
 node dist/src/cli.js cin "u74999 ka 2016 ptc 098765"
 node dist/src/cli.js detect "29ABCPE1234F1Z7"   # {"type":"detect","input":"…","found":"gstin"}
 node dist/src/cli.js mask "2999 1234 5673"       # {"type":"mask","found":"aadhaar","masked":"XXXX XXXX 5673"}
+node dist/src/cli.js scrub "pan abcpe1234f, call +919876543210"
+# {"type":"scrub","masked":2,"text":"pan XXXXXX234F, call +91XXXXXX3210"}
 node dist/src/cli.js dl "ka05 2019 0001234"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
