@@ -75,17 +75,23 @@ mask("hello world");      // null
 ```
 
 `scrub(line)` does the same for a whole log line: it masks every identifier it
-finds as a whole whitespace-separated token, keeps the punctuation around it,
-and returns how many it hid. The count is there to be read - a line where
-nothing was hidden is a line the scrubber did not understand, not a line that
-was proven clean. An identifier split by spaces (a 12-digit number typed in
-groups of four, say) is not one token and is not caught.
+finds, keeps the punctuation around it, and returns how many it hid. The
+count is there to be read - a line where nothing was hidden is a line the
+scrubber did not understand, not a line that was proven clean.
+
+Two identifiers are also caught when they are typed in groups, which is how
+people write them on a form: an Aadhaar split into fours (`2999 1234 5673`)
+and a phone number whose country code is separated (`+91 98765 43210`). Those
+shapes are matched before the token pass, so the count includes them.
 
 ```ts
 import { scrub } from "india-id";
 
 scrub("pan abcpe1234f, call +919876543210");
 // { text: "pan XXXXXX234F, call +91XXXXXX3210", masked: 2 }
+
+scrub("aadhaar 2999 1234 5673, call +91 98765 43210");
+// { text: "aadhaar XXXX XXXX 5673, call +91XXXXXX3210", masked: 2 }
 ```
 
 A validator proves a value is well formed; it does not make it safe to print.

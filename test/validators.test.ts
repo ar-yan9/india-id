@@ -219,12 +219,27 @@ test("mask finds the type itself and never guesses", () => {
 test("scrub hides every identifier in a line and keeps the punctuation", () => {
   const line = "worker +919876543210 pan abcpe1234f, aadhaar 2999 1234 5673";
   const { text, masked } = scrub(line);
-  assert.equal(masked, 2);
-  assert.equal(text, "worker +91XXXXXX3210 pan XXXXXX234F, aadhaar 2999 1234 5673");
+  assert.equal(masked, 3);
+  assert.equal(text, "worker +91XXXXXX3210 pan XXXXXX234F, aadhaar XXXX XXXX 5673");
 });
 
 test("scrub leaves a line with no identifier alone", () => {
   const { text, masked } = scrub("nothing to hide here");
   assert.equal(masked, 0);
   assert.equal(text, "nothing to hide here");
+});
+
+test("scrub catches an identifier typed in groups", () => {
+  const spacedAadhaar = scrub("aadhaar 2999 1234 5673 on file");
+  assert.equal(spacedAadhaar.masked, 1);
+  assert.equal(spacedAadhaar.text, "aadhaar XXXX XXXX 5673 on file");
+
+  const spacedPhone = scrub("call +91 98765 43210 now");
+  assert.equal(spacedPhone.masked, 1);
+  assert.equal(spacedPhone.text, "call +91XXXXXX3210 now");
+});
+
+test("scrub does not mistake a longer number for a grouped identifier", () => {
+  const { masked } = scrub("order 12345678 9012 shipped");
+  assert.equal(masked, 0);
 });
