@@ -166,7 +166,24 @@ export interface Scrubbed {
  */
 export function scrub(input: string): Scrubbed {
   let masked = 0;
-  const text = input
+  // Identifiers people type in groups are the shape the token pass cannot see:
+  // an Aadhaar printed "2999 1234 5673" is three tokens, and so is a phone with
+  // its country code separated. They are caught before the token pass, which
+  // then works on what is left.
+  const joined = input
+    .replace(/\+91[ -]?\d{5}[ -]\d{5}\b/g, (match) => {
+      const hidden = maskPhone(match);
+      if (!hidden) return match;
+      masked += 1;
+      return hidden;
+    })
+    .replace(/\b\d{4}[ -]\d{4}[ -]\d{4}\b/g, (match) => {
+      const hidden = maskAadhaar(match);
+      if (!hidden) return match;
+      masked += 1;
+      return hidden;
+    });
+  const text = joined
     .split(/(\s+)/)
     .map((token) => {
       if (!token || /^\s+$/.test(token)) return token;
