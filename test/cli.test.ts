@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -72,4 +72,23 @@ test("cli scrubs a line and says how many values it hid", () => {
   assert.equal(body.type, "scrub");
   assert.equal(body.masked, 2);
   assert.equal(body.text, "pan XXXXXX234F, call +91XXXXXX3210");
+});
+
+function runStdin(args: string[], input: string): { code: number; out: string; err: string } {
+  const r = spawnSync(process.execPath, [cli, ...args], { input, encoding: "utf8" });
+  return { code: r.status ?? 1, out: r.stdout ?? "", err: r.stderr ?? "" };
+}
+
+test("cli scrubs a log on stdin and keeps the count off stdout", () => {
+  const { code, out, err } = runStdin(["scrub", "-"], "pan abcpe1234f, call +919876543210\nclean line\n");
+  assert.equal(code, 0);
+  assert.equal(out, "pan XXXXXX234F, call +91XXXXXX3210\nclean line\n");
+  assert.equal(JSON.parse(err).masked, 2);
+  assert.equal(JSON.parse(err).lines, 3);
+});
+
+test("cli scrub on stdin keeps blank lines and a line with nothing to hide", () => {
+  const { out, err } = runStdin(["scrub", "-"], "nothing here\n\n");
+  assert.equal(out, "nothing here\n\n");
+  assert.equal(JSON.parse(err).masked, 0);
 });
