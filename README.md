@@ -134,6 +134,9 @@ node dist/src/cli.js detect "29ABCPE1234F1Z7"   # {"type":"detect","input":"…"
 node dist/src/cli.js mask "2999 1234 5673"       # {"type":"mask","found":"aadhaar","masked":"XXXX XXXX 5673"}
 node dist/src/cli.js scrub "pan abcpe1234f, call +919876543210"
 # {"type":"scrub","masked":2,"text":"pan XXXXXX234F, call +91XXXXXX3210"}
+node dist/src/cli.js scrub - < app.log > clean.log
+# the cleaned lines go to stdout so the pipe keeps working, and the count
+# goes to stderr: {"type":"scrub","lines":812,"masked":6}
 node dist/src/cli.js dl "ka05 2019 0001234"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
