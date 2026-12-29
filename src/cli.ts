@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
 import { phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl } from "./validators.js";
 import { detect } from "./detect.js";
 import { mask, scrub } from "./mask.js";
@@ -21,6 +22,22 @@ if (type === "mask" && value) {
   const masked = mask(value);
   console.log(JSON.stringify({ type: "mask", found, masked }));
   process.exit(masked ? 0 : 1);
+}
+if (type === "scrub" && value === "-") {
+  // A log is a file, not one quoted argument: read it on stdin, write the
+  // scrubbed text to stdout so the result can be piped onward, and keep the
+  // count on stderr where it cannot end up inside the cleaned log.
+  const input = readFileSync(0, "utf8");
+  const lines = input.split("\n");
+  let masked = 0;
+  const cleaned = lines.map((line) => {
+    const result = scrub(line);
+    masked += result.masked;
+    return result.text;
+  });
+  process.stdout.write(cleaned.join("\n"));
+  process.stderr.write(`${JSON.stringify({ type: "scrub", lines: lines.length, masked })}\n`);
+  process.exit(0);
 }
 if (type === "scrub" && value) {
   // The scrubbed line and how many values it hid: the count is what tells a
