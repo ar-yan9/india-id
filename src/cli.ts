@@ -30,20 +30,24 @@ if (type === "scrub" && value === "-") {
   const input = readFileSync(0, "utf8");
   const lines = input.split("\n");
   let masked = 0;
+  const types: Record<string, number> = {};
   const cleaned = lines.map((line) => {
     const result = scrub(line);
     masked += result.masked;
+    for (const [kind, n] of Object.entries(result.types)) {
+      types[kind] = (types[kind] ?? 0) + (n ?? 0);
+    }
     return result.text;
   });
   process.stdout.write(cleaned.join("\n"));
-  process.stderr.write(`${JSON.stringify({ type: "scrub", lines: lines.length, masked })}\n`);
+  process.stderr.write(`${JSON.stringify({ type: "scrub", lines: lines.length, masked, types })}\n`);
   process.exit(0);
 }
 if (type === "scrub" && value) {
   // The scrubbed line and how many values it hid: the count is what tells a
   // reader whether to trust the output for this kind of text.
-  const { text, masked } = scrub(value);
-  console.log(JSON.stringify({ type: "scrub", masked, text }));
+  const { text, masked, types } = scrub(value);
+  console.log(JSON.stringify({ type: "scrub", masked, types, text }));
   process.exit(0);
 }
 if (!type || !value || !(type in checkers)) {
