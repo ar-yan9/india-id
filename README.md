@@ -142,6 +142,9 @@ node dist/src/cli.js scrub "pan abcpe1234f, call +919876543210"
 node dist/src/cli.js scrub - < app.log > clean.log
 # the cleaned lines go to stdout so the pipe keeps working, and the count
 # goes to stderr: {"type":"scrub","lines":812,"masked":6,"types":{"aadhaar":2,"pan":4}}
+node dist/src/cli.js scrub - --fail-if-found < app.log > clean.log
+# same output, exit 1 when anything was hidden: a build step can refuse a log
+# that carried identifiers instead of quietly cleaning it
 node dist/src/cli.js dl "ka05 2019 0001234"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
