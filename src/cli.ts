@@ -8,7 +8,12 @@ const checkers: Record<string, (v: string) => ReturnType<typeof phone>> = {
   phone, pan, aadhaar, ifsc, upi, gstin, pincode, epic, micr, passport, vehicle, tan, cin, dl,
 };
 
-const [type, value] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+// --fail-if-found turns scrub into a gate a pipeline can read: the cleaned
+// text still goes to stdout, and the exit code says whether anything was
+// hidden, so a build step can refuse a log that carried identifiers.
+const failIfFound = argv.includes("--fail-if-found");
+const [type, value] = argv.filter((arg) => arg !== "--fail-if-found");
 if (type === "detect" && value) {
   // detect answers with a type name, not a Result, so it is not one of the checkers
   const found = detect(value);
@@ -41,14 +46,14 @@ if (type === "scrub" && value === "-") {
   });
   process.stdout.write(cleaned.join("\n"));
   process.stderr.write(`${JSON.stringify({ type: "scrub", lines: lines.length, masked, types })}\n`);
-  process.exit(0);
+  process.exit(failIfFound && masked > 0 ? 1 : 0);
 }
 if (type === "scrub" && value) {
   // The scrubbed line and how many values it hid: the count is what tells a
   // reader whether to trust the output for this kind of text.
   const { text, masked, types } = scrub(value);
   console.log(JSON.stringify({ type: "scrub", masked, types, text }));
-  process.exit(0);
+  process.exit(failIfFound && masked > 0 ? 1 : 0);
 }
 if (!type || !value || !(type in checkers)) {
   console.error("usage: india-id <phone|pan|aadhaar|ifsc|upi|gstin|pincode|epic|micr|passport|vehicle|tan|cin|dl|detect|mask|scrub> <value>");

@@ -100,3 +100,15 @@ test("cli scrub on stdin keeps blank lines and a line with nothing to hide", () 
   assert.equal(out, "nothing here\n\n");
   assert.equal(JSON.parse(err).masked, 0);
 });
+
+test("cli scrub can fail a pipeline when it hid something", () => {
+  const dirty = runStdin(["scrub", "-", "--fail-if-found"], "pan abcpe1234f\n");
+  assert.equal(dirty.code, 1);
+  assert.equal(dirty.out, "pan XXXXXX234F\n");
+
+  const clean = runStdin(["scrub", "-", "--fail-if-found"], "nothing here\n");
+  assert.equal(clean.code, 0);
+
+  assert.equal(run(["scrub", "pan abcpe1234f", "--fail-if-found"]).code, 1);
+  assert.equal(run(["scrub", "nothing here", "--fail-if-found"]).code, 0);
+});
