@@ -243,3 +243,11 @@ test("scrub does not mistake a longer number for a grouped identifier", () => {
   const { masked } = scrub("order 12345678 9012 shipped");
   assert.equal(masked, 0);
 });
+
+test("scrub says which kinds of identifier it hid", () => {
+  const { masked, types } = scrub("pan abcpe1234f, call +919876543210, aadhaar 2999 1234 5673");
+  assert.equal(masked, 3);
+  assert.deepEqual(types, { pan: 1, phone: 1, aadhaar: 1 });
+
+  assert.deepEqual(scrub("nothing to hide here").types, {});
+});
