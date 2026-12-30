@@ -79,6 +79,14 @@ function runStdin(args: string[], input: string): { code: number; out: string; e
   return { code: r.status ?? 1, out: r.stdout ?? "", err: r.stderr ?? "" };
 }
 
+test("cli scrub names the kinds of identifier it hid", () => {
+  const { out } = run(["scrub", "pan abcpe1234f, call +919876543210"]);
+  assert.deepEqual(JSON.parse(out).types, { pan: 1, phone: 1 });
+
+  const stdin = runStdin(["scrub", "-"], "pan abcpe1234f\n");
+  assert.deepEqual(JSON.parse(stdin.err).types, { pan: 1 });
+});
+
 test("cli scrubs a log on stdin and keeps the count off stdout", () => {
   const { code, out, err } = runStdin(["scrub", "-"], "pan abcpe1234f, call +919876543210\nclean line\n");
   assert.equal(code, 0);

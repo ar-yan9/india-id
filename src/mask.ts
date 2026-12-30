@@ -152,6 +152,12 @@ export function mask(input: string): string | null {
 export interface Scrubbed {
   text: string;
   masked: number;
+  /**
+   * How many of each identifier were hidden. The count says something was
+   * hidden; this says what kind of data the line carried, which is what
+   * decides whether the line can be shared at all.
+   */
+  types: Partial<Record<IdentifierType, number>>;
 }
 
 /**
@@ -166,6 +172,10 @@ export interface Scrubbed {
  */
 export function scrub(input: string): Scrubbed {
   let masked = 0;
+  const types: Partial<Record<IdentifierType, number>> = {};
+  const count = (type: IdentifierType | null): void => {
+    if (type) types[type] = (types[type] ?? 0) + 1;
+  };
   // Identifiers people type in groups are the shape the token pass cannot see:
   // an Aadhaar printed "2999 1234 5673" is three tokens, and so is a phone with
   // its country code separated. They are caught before the token pass, which
@@ -175,12 +185,14 @@ export function scrub(input: string): Scrubbed {
       const hidden = maskPhone(match);
       if (!hidden) return match;
       masked += 1;
+      count("phone");
       return hidden;
     })
     .replace(/\b\d{4}[ -]\d{4}[ -]\d{4}\b/g, (match) => {
       const hidden = maskAadhaar(match);
       if (!hidden) return match;
       masked += 1;
+      count("aadhaar");
       return hidden;
     });
   const text = joined
@@ -195,8 +207,9 @@ export function scrub(input: string): Scrubbed {
       const hidden = mask(core);
       if (!hidden) return token;
       masked += 1;
+      count(detect(core));
       return `${lead}${hidden}${trail}`;
     })
     .join("");
-  return { text, masked };
+  return { text, masked, types };
 }

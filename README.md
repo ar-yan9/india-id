@@ -91,8 +91,13 @@ scrub("pan abcpe1234f, call +919876543210");
 // { text: "pan XXXXXX234F, call +91XXXXXX3210", masked: 2 }
 
 scrub("aadhaar 2999 1234 5673, call +91 98765 43210");
-// { text: "aadhaar XXXX XXXX 5673, call +91XXXXXX3210", masked: 2 }
+// { text: "aadhaar XXXX XXXX 5673, call +91XXXXXX3210", masked: 2,
+//   types: { aadhaar: 1, phone: 1 } }
 ```
+
+`types` says which kinds of identifier were hidden, which is the question a
+person asks before sharing a log: the count says something was in there, the
+types say whether the line can leave the machine at all.
 
 A validator proves a value is well formed; it does not make it safe to print.
 These keep the tail a person recognises and hide the rest, and they return
@@ -136,7 +141,7 @@ node dist/src/cli.js scrub "pan abcpe1234f, call +919876543210"
 # {"type":"scrub","masked":2,"text":"pan XXXXXX234F, call +91XXXXXX3210"}
 node dist/src/cli.js scrub - < app.log > clean.log
 # the cleaned lines go to stdout so the pipe keeps working, and the count
-# goes to stderr: {"type":"scrub","lines":812,"masked":6}
+# goes to stderr: {"type":"scrub","lines":812,"masked":6,"types":{"aadhaar":2,"pan":4}}
 node dist/src/cli.js dl "ka05 2019 0001234"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
