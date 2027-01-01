@@ -145,6 +145,8 @@ node dist/src/cli.js scrub - < app.log > clean.log
 node dist/src/cli.js scrub - --fail-if-found < app.log > clean.log
 # same output, exit 1 when anything was hidden: a build step can refuse a log
 # that carried identifiers instead of quietly cleaning it
+node dist/src/cli.js phone - < numbers.txt
+# one JSON line per value on stdin, exit 1 if any of them failed
 node dist/src/cli.js dl "ka05 2019 0001234"
 # {"type":"phone","input":"+91 98765 43210","valid":true,"normalized":"+919876543210"}
 ```
