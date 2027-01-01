@@ -112,3 +112,21 @@ test("cli scrub can fail a pipeline when it hid something", () => {
   assert.equal(run(["scrub", "pan abcpe1234f", "--fail-if-found"]).code, 1);
   assert.equal(run(["scrub", "nothing here", "--fail-if-found"]).code, 0);
 });
+
+test("cli checks one value per line from stdin", () => {
+  const { code, out } = runStdin(["phone", "-"], "+919876543210\n9876543210\n\n");
+  const lines = out.trimEnd().split("\n");
+  assert.equal(lines.length, 2);
+  assert.equal(JSON.parse(lines[0]).valid, true);
+  assert.equal(JSON.parse(lines[1]).normalized, "+919876543210");
+  assert.equal(code, 0);
+});
+
+test("cli batch check fails when any value in the batch fails", () => {
+  const { code, out } = runStdin(["pan", "-"], "abcpe1234f\nnope\n");
+  const lines = out.trimEnd().split("\n");
+  assert.equal(lines.length, 2);
+  assert.equal(JSON.parse(lines[0]).valid, true);
+  assert.equal(JSON.parse(lines[1]).valid, false);
+  assert.equal(code, 1);
+});
