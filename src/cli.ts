@@ -55,6 +55,20 @@ if (type === "scrub" && value) {
   console.log(JSON.stringify({ type: "scrub", masked, types, text }));
   process.exit(failIfFound && masked > 0 ? 1 : 0);
 }
+if (value === "-" && type && type in checkers) {
+  // One value per line from stdin, one JSON line per value: checking a column of
+  // numbers out of a file is the same job as checking one, done many times, and
+  // it should not need a shell loop. Blank lines are skipped; the exit code is
+  // 1 if any value failed, so a pipeline can gate on the whole batch.
+  const lines = readFileSync(0, "utf8").split("\n").map((line) => line.trim()).filter((line) => line !== "");
+  let anyInvalid = false;
+  for (const line of lines) {
+    const r = checkers[type](line);
+    if (!r.valid) anyInvalid = true;
+    console.log(JSON.stringify({ type, input: line, ...r }));
+  }
+  process.exit(anyInvalid ? 1 : 0);
+}
 if (!type || !value || !(type in checkers)) {
   console.error("usage: india-id <phone|pan|aadhaar|ifsc|upi|gstin|pincode|epic|micr|passport|vehicle|tan|cin|dl|detect|mask|scrub> <value>");
   process.exit(2);
